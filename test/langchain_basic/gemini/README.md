@@ -134,8 +134,55 @@ pip install -r requirements.txt
 
 Google Gemini API 有免費配額限制，如果超過需要等待或升級至付費方案。
 
+## LangChain 0.3 與 v1.x 差異
+
+本專案使用 langchain 0.3.27、langchain-google-genai 2.1.12（`<3.0.0`，3.x 需搭配 langchain-core 1.x）。
+
+| 項目 | 0.3 | v1.x |
+|---|---|---|
+| Python | 3.9+ | 3.10+ |
+| 舊版 Chain（`LLMChain`、`SequentialChain`、`MultiPromptChain` 等） | `langchain.chains`（已 deprecated） | 移到 `langchain-classic`，改用 `from langchain_classic.chains import ...` |
+| Agent | `initialize_agent`、`AgentExecutor` | `langchain.agents.create_agent` |
+| LCEL、`langchain_core`（Prompt、Parser、Runnable） | 支援 | 不變 |
+
+> 舊版 Chain 升級後要改 import；LCEL 寫法不用改。
+
+## 舊版 Chain 與 LCEL 的比較
+
+| 項目 | 舊版 Chain | LCEL |
+|---|---|---|
+| 寫法 | `LLMChain(llm=..., prompt=...)` | `prompt \| model \| parser` |
+| 回傳值 | dict（如 `result["text"]`） | 接 `StrOutputParser` 直接是字串 |
+| 串流、批次、非同步 | 有限 | `stream`、`batch`、`ainvoke` 內建 |
+| 平行執行 | 依序執行 | `RunnableParallel` |
+| 狀態 | deprecated | 官方推薦 |
+
+```python
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.runnables import RunnableParallel
+
+parser = StrOutputParser()
+
+# 單一 chain
+chain = prompt | model | parser
+
+# 平行執行 chain
+chain = (
+    RunnableParallel(
+        description=describe_prompt | llm | parser,
+        climate=climate_prompt | llm | parser,
+    )
+    | travel_prompt | llm | parser
+    | (lambda t: {"travel": t})
+    | translate_prompt | llm | parser
+)
+result = chain.invoke({"city": "高雄"})
+```
+
 ## 參考資源
 
+- [LangChain v1 遷移指南](https://docs.langchain.com/oss/python/migrate/langchain-v1)
+- [LCEL 說明](https://python.langchain.com/docs/concepts/lcel/)
 - [LangChain Google GenAI 文件](https://github.com/langchain-ai/langchain-google)
 - [Google AI Studio](https://makersuite.google.com/)
 - [Gemini API 文件](https://ai.google.dev/docs)
