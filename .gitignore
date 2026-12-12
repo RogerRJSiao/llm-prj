@@ -1,0 +1,16 @@
+#--環境變數 / API 金鑰
+.env
+.env.*
+!.env.example
+
+#--Python 虛擬環境
+.venv/
+venv/
+
+#--Python 快取
+__pycache__/
+*.py[cod]
+
+#--系統檔
+.DS_Store
+Thumbs.db
