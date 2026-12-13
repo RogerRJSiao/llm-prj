@@ -189,6 +189,168 @@ deactivate
 
 ---
 
+## 實作 poetry 虛擬環境（venv）
+
+以下的「虛擬環境」指 Python 的 venv（不是虛擬機器 VM）。範例以 Windows 的 Git Bash 為主，並附上 PowerShell 寫法。
+
+### 1. 建立虛擬環境
+
+專案目錄用來存放 `pyproject.toml`、`poetry.lock`，Poetry 也從這裡讀取設定。
+
+```bash
+#--建立並進入專案目錄
+mkdir -p <專案路徑>/poetry_test
+cd <專案路徑>/poetry_test
+#--問答式建立 pyproject.toml
+poetry init
+#--第一次新增套件時，自動建立虛擬環境並寫出 poetry.lock
+poetry add python-dotenv     
+```
+
+**三個檔案由哪些指令產生：**
+
+| 檔案 | 用途 | 產生或修改的指令 |
+|---|---|---|
+| `pyproject.toml` | 專案設定，記錄想要的套件與版本範圍 | 由 `poetry init`、`poetry new` 建立；`poetry add`、`poetry remove` 會修改 |
+| `poetry.lock` | 鎖定實際安裝的確切版本（含子套件） | `poetry install`（沒有 lock 時）、`poetry add`、`poetry remove`、`poetry update`、`poetry lock` |
+| `poetry.toml` | 只套用在這個專案的 Poetry 設定（可選） | `poetry config ... --local` |
+
+`pyproject.toml` 和 `poetry.lock` 都要加入 git，虛擬環境資料夾則不要。
+
+**虛擬環境的位置：** 預設建在 Poetry 的快取資料夾（`C:\Users\<帳號>\AppData\Local\pypoetry\Cache\virtualenvs\`），不在專案裡。若想建在專案內的 `.venv`，請在建立虛擬環境之前執行：
+
+```bash
+poetry config virtualenvs.in-project true --local
+```
+
+### 2. 啟動虛擬環境
+
+**啟動方式**
+在 `poetry_test` 或其子資料夾執行：
+
+方式一：直接執行 `poetry env activate` 印出的指令
+
+| Shell | 指令 |
+|---|---|
+| Bash / Mac | `eval $(poetry env activate)` |
+| PowerShell | `Invoke-Expression (poetry env activate)` |
+
+方式二：先印出指令，再複製貼上執行
+
+```bash
+poetry env activate
+# 印出：source C:/Users/<帳號>/AppData/Local/pypoetry/Cache/virtualenvs/llm-test-<雜湊>-py3.13/Scripts/activate
+# 複製上面印出的整行，貼回終端機執行
+```
+
+PowerShell 印出的是 `& 'C:\...\Scripts\activate.ps1'`，一樣複製整行執行。
+
+成功後，提示符前面會出現 `(llm-test-py3.13)`。用 `deactivate` 離開。
+
+<details>
+<summary><b>為什麼不能只執行 <code>poetry env activate</code>？（原理機制）</b></summary>
+
+`poetry env activate` 只會「印出」啟動指令，不會真的啟動環境。
+> `poetry` 在終端機裡是一個子程序，子程序只能改自己的環境變數，改不到上層 shell 的 `PATH`、`VIRTUAL_ENV`，故 Poetry 只能把該執行的指令印出來，再交給目前的 shell 用 `eval` 或 `Invoke-Expression` 執行。
+
+**activate 腳本改的是「執行它的那個 shell (主程序)」**
+
+這支腳本做的事情，例如：
+
+```bash
+export VIRTUAL_ENV=".../llm-test-<雜湊>-py3.13"
+export PATH="$VIRTUAL_ENV/Scripts:$PATH"
+```
+
+```
+Git Bash（主程序）  ← activate 要在這裡執行，修改才會留下來
+   └─ poetry（子程序） ← 只負責印出指令，跑完就結束
+```
+
+**`poetry env activate` 的內部流程：**
+
+```mermaid
+flowchart TD
+    A["執行 poetry env activate"] --> B{"從目前資料夾往上<br/>找到 pyproject.toml？"}
+    B -- 否 --> X["報錯：找不到 pyproject.toml"]
+    B -- 是 --> C{"專案內有 .venv<br/>或設定了 virtualenvs.in-project？"}
+    C -- 是 --> D["使用專案內的 .venv"]
+    C -- 否 --> E["使用快取資料夾的<br/>專案名稱-雜湊-py版本"]
+    D --> F{"偵測是哪個 shell 呼叫它"}
+    E --> F
+    F -- "bash / Git Bash" --> G["印出 source .../Scripts/activate"]
+    F -- PowerShell --> H["印出 #amp; '...\Scripts\activate.ps1'"]
+    F -- cmd --> I["印出 ...\Scripts\activate.bat"]
+    G --> J["由目前的 shell 執行印出的指令<br/>（eval / Invoke-Expression）"]
+    H --> J
+    I --> J
+```
+
+快取資料夾的環境名稱中，雜湊是用**專案資料夾路徑**算出來的。把專案搬到別的路徑，Poetry 會當成另一個專案、建立新的虛擬環境。
+
+各 shell 對應的腳本與印出的指令：
+
+| Shell | 使用的腳本 | 印出的指令 |
+|---|---|---|
+| bash | `Scripts/activate` | `source C:/.../Scripts/activate` |
+| PowerShell | `Scripts/activate.ps1` | `& 'C:\...\Scripts\activate.ps1'` |
+| cmd | `Scripts\activate.bat` | `C:\...\Scripts\activate.bat` |
+
+</details>
+
+### 3. 安裝 LangChain 1.x
+
+**步驟 1：** 把 `pyproject.toml` 的 Python 版本範圍加上上限：
+
+```toml
+requires-python = ">=3.13,<4.0"
+```
+
+原因：Poetry 會檢查「專案宣稱支援的每個 Python 版本，套件都要支援」。不少 LangChain 相關套件宣告支援 `<4.0`，若專案寫的是沒有上限的 `>=3.13`，`poetry add` 可能出現：
+
+```
+The current project's supported Python range (>=3.13) is not compatible
+with some of the required packages Python requirement
+```
+
+**步驟 2：** 安裝 LangChain：
+
+```bash
+poetry add langchain
+```
+
+**步驟 3：** 依使用的模型安裝整合套件，並確認結果：
+
+```bash
+poetry add langchain-google-genai    # Gemini
+poetry add langchain-openai          # Azure OpenAI / OpenAI
+poetry show --top-level              # 確認已安裝的套件
+```
+
+### 4. 查看虛擬環境
+
+| 指令 | 用途 |
+|---|---|
+| `poetry env list --full-path` | 列出這個專案的虛擬環境與完整路徑 |
+| `poetry env info --path` | 只顯示目前使用的虛擬環境路徑 |
+| `poetry show --top-level` | 列出直接安裝的套件 |
+| `poetry show --tree langchain` | 查看某個套件的依賴樹 |
+
+`poetry env list` 結果中的 `(Activated)` 代表 Poetry 執行指令時預設使用這個環境，**不代表**你的終端機已經啟動它。
+
+### 5. 刪除指定虛擬環境
+
+```bash
+deactivate                                    # 先離開，避免檔案被鎖住
+poetry env list                               # 查看名稱
+poetry env remove llm-test-<雜湊>-py3.13     # 刪除指定環境（全部刪除用 --all）
+poetry install                                # 需要時依 poetry.lock 重建
+```
+
+只會刪除虛擬環境和裡面的套件，`pyproject.toml`、`poetry.lock` 與程式碼不受影響。
+
+---
+
 ## 常用 Poetry 命令速查表
 
 | 功能 | Windows (PowerShell) | Mac (Terminal) |
@@ -198,6 +360,10 @@ deactivate
 | 移除套件 | `poetry remove package-name` | `poetry remove package-name` |
 | 執行腳本 | `poetry run python script.py` | `poetry run python script.py` |
 | 查看環境資訊 | `poetry env info` | `poetry env info` |
+| 啟動虛擬環境 | `Invoke-Expression (poetry env activate)` | `eval $(poetry env activate)` |
+| 列出虛擬環境 | `poetry env list --full-path` | `poetry env list --full-path` |
+| 虛擬環境路徑 | `poetry env info --path` | `poetry env info --path` |
+| 刪除虛擬環境 | `poetry env remove <名稱>` | `poetry env remove <名稱>` |
 | 列出已安裝套件 | `poetry show` | `poetry show` |
 | 更新套件 | `poetry update` | `poetry update` |
 | 查看版本 | `poetry --version` | `poetry --version` |
