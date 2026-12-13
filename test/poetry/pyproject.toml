@@ -1,0 +1,18 @@
+[project]
+name = "llm-test"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "RogerRJSiao",email = "144500396+RogerRJSiao@users.noreply.github.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13,<4.0"
+dependencies = [
+    "python-dotenv (>=1.2.4,<2.0.0)",
+    "langchain (>=1.6.0,<2.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

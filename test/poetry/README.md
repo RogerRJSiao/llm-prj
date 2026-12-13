@@ -60,7 +60,7 @@ pipx install poetry
 
 安裝完成後，請執行以下命令確認安裝成功：
 
-**Windows (PowerShell) / Mac (Terminal):**
+**Windows (PowerShell) / Mac (Terminal) / Git Bash:**
 ```bash
 poetry --version
 ```
@@ -92,7 +92,7 @@ if (Test-Path (Join-Path $poetryPath "poetry.exe")) {
 
 在專案目錄下執行以下命令來安裝所有依賴：
 
-**Windows (PowerShell) / Mac (Terminal):**
+**Windows (PowerShell) / Mac (Terminal) / Git Bash:**
 ```bash
 poetry install
 ```
@@ -107,7 +107,7 @@ poetry install
 
 **步驟 1：** 執行以下命令查看啟動環境的指令：
 
-**Windows (PowerShell) / Mac (Terminal):**
+**Windows (PowerShell) / Mac (Terminal) / Git Bash:**
 ```bash
 poetry env activate
 ```
@@ -118,29 +118,31 @@ poetry env activate
 
 **Windows (PowerShell):**
 ```powershell
-# 範例路徑（請使用步驟 1 顯示的實際路徑）
-<your-project-path>\python_langchain_gemini_azure\CH1\ch1\.venv\Scripts\Activate.ps1
+# 範例路徑（請使用步驟 1 顯示的實際路徑；預設在 Poetry 快取資料夾，設定 virtualenvs.in-project 時才在專案內 .venv）
+<your-project-path>\.venv\Scripts\Activate.ps1
 ```
 
 **Mac (Terminal):**
 ```bash
 # 範例路徑（請使用步驟 1 顯示的實際路徑）
-source <your-project-path>/python_langchain_gemini_azure/CH1/ch1/.venv/bin/activate
+source <your-project-path>/.venv/bin/activate
 ```
 
 **確認是否啟動成功：** 如果成功啟動，您的終端機提示符會變成：
 
 **Windows (PowerShell):**
 ```powershell
-(.venv) PS <your-path>\python_langchain_gemini_azure\CH1\ch1>
+(llm-test-py3.13) PS <your-project-path>
 ```
 
 **Mac (Terminal):**
 ```bash
-(.venv) ray-mac@GuandeMacBook-Air ch1 %
+(llm-test-py3.13) <帳號>@<電腦名稱> poetry %
 ```
 
-注意開頭會多出 `(.venv)` 前綴，表示您已進入虛擬環境。
+注意開頭會多出 `(llm-test-py3.13)` 前綴（`專案名稱-py版本`），表示您已進入虛擬環境。
+
+> **註：** 本專案在 `poetry init` 時將專案名稱自訂為 `llm-test`（輸入 `llm_test`，Poetry 會自動轉成 `llm-test`），因此虛擬環境名稱為 `llm-test-py3.13`。名稱規則由 `poetry config virtualenvs.prompt` 設定，預設為 `{project_name}-py{python_version}`。
 
 ---
 
@@ -150,12 +152,12 @@ source <your-project-path>/python_langchain_gemini_azure/CH1/ch1/.venv/bin/activ
 
 **Windows (PowerShell):**
 ```powershell
-poetry run python ch1/01_dotenv.py
+poetry run python ch1_test_dotenv.py
 ```
 
-**Mac (Terminal):**
+**Mac (Terminal) / Git Bash:**
 ```bash
-poetry run python ch1/01_dotenv.py
+poetry run python ch1_test_dotenv.py
 ```
 
 ---
@@ -164,14 +166,14 @@ poetry run python ch1/01_dotenv.py
 
 如果您偏好使用 `poetry shell` 命令，可以安裝插件：
 
-**Windows (PowerShell) / Mac (Terminal):**
+**Windows (PowerShell) / Mac (Terminal) / Git Bash:**
 ```bash
 poetry self add poetry-plugin-shell
 ```
 
 安裝後即可使用：
 
-**Windows (PowerShell) / Mac (Terminal):**
+**Windows (PowerShell) / Mac (Terminal) / Git Bash:**
 ```bash
 poetry shell
 ```
@@ -182,7 +184,7 @@ poetry shell
 
 如果使用了方法 1 或方法 3 啟動虛擬環境，可以執行：
 
-**Windows (PowerShell) / Mac (Terminal):**
+**Windows (PowerShell) / Mac (Terminal) / Git Bash:**
 ```bash
 deactivate
 ```
@@ -199,8 +201,8 @@ deactivate
 
 ```bash
 #--建立並進入專案目錄
-mkdir -p <專案路徑>/poetry_test
-cd <專案路徑>/poetry_test
+mkdir -p <專案路徑>/test/poetry
+cd <專案路徑>/test/poetry
 #--採互動模式建立 pyproject.toml
 poetry init
 #--第一次新增套件時，自動建立虛擬環境並寫出 poetry.lock
@@ -209,11 +211,11 @@ poetry add python-dotenv
 
 `poetry init` 以互動模式產生 `pyproject.toml`：
 
-![poetry init 建立 pyproject.toml](../images/poetry/poetry_venv_01.png)
+![poetry init 建立 pyproject.toml](../../images/poetry/poetry_venv_01.png)
 
 `poetry add python-dotenv` 自動建立虛擬環境並寫出 `poetry.lock`：
 
-![poetry add 建立虛擬環境](../images/poetry/poetry_venv_02.png)
+![poetry add 建立虛擬環境](../../images/poetry/poetry_venv_02.png)
 
 **三個檔案由哪些指令產生：**
 
@@ -234,13 +236,13 @@ poetry config virtualenvs.in-project true --local
 ### 2. 啟動虛擬環境
 
 **啟動方式**
-在 `poetry_test` 或其子資料夾執行：
+在 `test/poetry` 或其子資料夾執行：
 
 方式一：直接執行 `poetry env activate` 印出的指令
 
 | Shell | 指令 |
 |---|---|
-| Bash / Mac | `eval $(poetry env activate)` |
+| Git Bash / Mac | `eval $(poetry env activate)` |
 | PowerShell | `Invoke-Expression (poetry env activate)` |
 
 方式二：先印出指令，再複製貼上執行
@@ -251,7 +253,7 @@ poetry env activate
 # 複製上面印出的整行，貼回終端機執行
 ```
 
-![poetry env activate 印出指令並貼上執行](../images/poetry/poetry_venv_03-1.png)
+![poetry env activate 印出指令並貼上執行](../../images/poetry/poetry_venv_03-1.png)
 
 PowerShell 印出的是 `& 'C:\...\Scripts\activate.ps1'`，一樣複製整行執行。
 
@@ -323,7 +325,7 @@ The current project's supported Python range (>=3.13) is not compatible with som
   - langchain requires Python <4.0.0,>=3.11.0, so it will not be installable for Python >=4.0.0.dev0
 ```
 
-![未設定上限時 poetry add langchain 失敗](../images/poetry/poetry_venv_04-1.png)
+![未設定上限時 poetry add langchain 失敗](../../images/poetry/poetry_venv_04-1.png)
 
 **步驟 2：** 安裝 LangChain：
 
@@ -331,11 +333,11 @@ The current project's supported Python range (>=3.13) is not compatible with som
 poetry add langchain
 ```
 
-![poetry add langchain 安裝成功](../images/poetry/poetry_venv_04-2.png)
+![poetry add langchain 安裝成功](../../images/poetry/poetry_venv_04-2.png)
 
 用 `poetry show langchain` 確認版本與依賴：
 
-![poetry show langchain](../images/poetry/poetry_venv_04-3.png)
+![poetry show langchain](../../images/poetry/poetry_venv_04-3.png)
 
 **步驟 3：** 依使用的模型安裝整合套件，並確認結果：
 
@@ -365,7 +367,7 @@ poetry env remove llm-test-<雜湊>-py3.13     # 刪除指定環境（全部刪�
 poetry install                                # 需要時依 poetry.lock 重建
 ```
 
-![deactivate 後查看並刪除虛擬環境](../images/poetry/poetry_venv_03-2.png)
+![deactivate 後查看並刪除虛擬環境](../../images/poetry/poetry_venv_03-2.png)
 
 只會刪除虛擬環境和裡面的套件，`pyproject.toml`、`poetry.lock` 與程式碼不受影響。
 
@@ -373,7 +375,7 @@ poetry install                                # 需要時依 poetry.lock 重建
 
 ## 常用 Poetry 命令速查表
 
-| 功能 | Windows (PowerShell) | Mac (Terminal) |
+| 功能 | Windows (PowerShell) | Mac (Terminal) / Git Bash |
 |------|---------------------|----------------|
 | 安裝依賴 | `poetry install` | `poetry install` |
 | 新增套件 | `poetry add package-name` | `poetry add package-name` |
