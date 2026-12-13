@@ -201,11 +201,19 @@ deactivate
 #--建立並進入專案目錄
 mkdir -p <專案路徑>/poetry_test
 cd <專案路徑>/poetry_test
-#--問答式建立 pyproject.toml
+#--採互動模式建立 pyproject.toml
 poetry init
 #--第一次新增套件時，自動建立虛擬環境並寫出 poetry.lock
 poetry add python-dotenv     
 ```
+
+`poetry init` 以互動模式產生 `pyproject.toml`：
+
+![poetry init 建立 pyproject.toml](../images/poetry/poetry_venv_01.png)
+
+`poetry add python-dotenv` 自動建立虛擬環境並寫出 `poetry.lock`：
+
+![poetry add 建立虛擬環境](../images/poetry/poetry_venv_02.png)
 
 **三個檔案由哪些指令產生：**
 
@@ -242,6 +250,8 @@ poetry env activate
 # 印出：source C:/Users/<帳號>/AppData/Local/pypoetry/Cache/virtualenvs/llm-test-<雜湊>-py3.13/Scripts/activate
 # 複製上面印出的整行，貼回終端機執行
 ```
+
+![poetry env activate 印出指令並貼上執行](../images/poetry/poetry_venv_03-1.png)
 
 PowerShell 印出的是 `& 'C:\...\Scripts\activate.ps1'`，一樣複製整行執行。
 
@@ -306,18 +316,26 @@ flowchart TD
 requires-python = ">=3.13,<4.0"
 ```
 
-原因：Poetry 會檢查「專案宣稱支援的每個 Python 版本，套件都要支援」。不少 LangChain 相關套件宣告支援 `<4.0`，若專案寫的是沒有上限的 `>=3.13`，`poetry add` 可能出現：
+原因：Poetry 會檢查「專案宣稱支援的每個 Python 版本，套件都要支援」。不少 LangChain 相關套件宣告支援 `<4.0`，若專案寫的是沒有上限的 `>=3.13`，`poetry add langchain` 會出現：
 
 ```
-The current project's supported Python range (>=3.13) is not compatible
-with some of the required packages Python requirement
+The current project's supported Python range (>=3.13) is not compatible with some of the required packages Python requirement:
+  - langchain requires Python <4.0.0,>=3.11.0, so it will not be installable for Python >=4.0.0.dev0
 ```
+
+![未設定上限時 poetry add langchain 失敗](../images/poetry/poetry_venv_04-1.png)
 
 **步驟 2：** 安裝 LangChain：
 
 ```bash
 poetry add langchain
 ```
+
+![poetry add langchain 安裝成功](../images/poetry/poetry_venv_04-2.png)
+
+用 `poetry show langchain` 確認版本與依賴：
+
+![poetry show langchain](../images/poetry/poetry_venv_04-3.png)
 
 **步驟 3：** 依使用的模型安裝整合套件，並確認結果：
 
@@ -346,6 +364,8 @@ poetry env list                               # 查看名稱
 poetry env remove llm-test-<雜湊>-py3.13     # 刪除指定環境（全部刪除用 --all）
 poetry install                                # 需要時依 poetry.lock 重建
 ```
+
+![deactivate 後查看並刪除虛擬環境](../images/poetry/poetry_venv_03-2.png)
 
 只會刪除虛擬環境和裡面的套件，`pyproject.toml`、`poetry.lock` 與程式碼不受影響。
 
