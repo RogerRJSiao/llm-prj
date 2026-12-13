@@ -235,6 +235,15 @@ poetry config virtualenvs.in-project true --local
 
 ### 2. 啟動虛擬環境
 
+> **啟動環境怎麼選？**
+> 
+> | 方式 | 作用範圍 | 適合 |
+> |---|---|---|
+> | 輸入 `poetry run python xxx.py` 指令 | 只有單行指令，提示符不變 | 只跑一次 |
+> | 用 `poetry env activate` 啟動環境（方式一、二） | 整個終端機，提示符前出現如 `(llm-test-py3.13)`，直到 `deactivate` | 連續跑好幾個指令 |
+> 
+> 兩者都使用同一個虛擬環境，執行結果相同。
+
 **啟動方式**
 在 `test/poetry` 或其子資料夾執行：
 
