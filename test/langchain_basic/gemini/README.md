@@ -1,6 +1,12 @@
-# CH2-2: 使用 Google Gemini 進行翻譯
+# Gemini 範例
 
-本範例展示如何使用 LangChain 整合 Google Gemini API 來進行文字翻譯。
+本資料夾收錄使用 LangChain 整合 Google Gemini API 的範例，以下以 CH2-2 文字翻譯為主要說明。
+
+## 範例展示
+
+| 範例 | 說明 |
+|---|---|
+| [日語分級翻譯](README_showcase.md) | `ch5-3_app_gemini_translator.py`：RunnableParallel + Gradio，同時翻譯成三種程度的日文 |
 
 ## 環境需求
 
