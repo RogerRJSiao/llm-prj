@@ -14,3 +14,6 @@ __pycache__/
 #--系統檔
 .DS_Store
 Thumbs.db
+
+#--腳本執行結果（每次覆蓋，含本機路徑）
+test/langchain_basic/setup_langchain_basic_result.md
