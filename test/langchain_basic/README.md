@@ -66,6 +66,29 @@
 
 ---
 
+## Windows 一鍵建置（全新電腦）
+
+`setup_langchain_basic.ps1` 會安裝 Git、Python 3.12、Poetry、Antigravity IDE，下載 repo、建立 `test\.env`、執行 `poetry install`，最後用 `ch2-2_app_gemini.py` 驗證。完成後可略過下方的手動步驟。
+
+**事前準備：** D 槽、winget（`winget --version` 確認）、Google AI Studio API Key。
+
+**1. 在 PowerShell 下載並執行腳本：**
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/RogerRJSiao/llm-prj/main/test/langchain_basic/setup_langchain_basic.ps1 -OutFile $env:TEMP\setup_langchain_basic.ps1
+powershell -ExecutionPolicy Bypass -File $env:TEMP\setup_langchain_basic.ps1
+```
+
+**2. 依提示貼上 `GOOGLE_API_KEY`**（畫面不會顯示字元），`GEMINI_MODEL_ID` 直接按 Enter 使用預設值。
+
+**3. 確認最後的 Checklist 全部是 `[x]`，再重新開一個 PowerShell。**
+
+某步驟失敗時，修正後重新執行即可，已完成的項目會自動略過。
+
+常用參數：`-LinRoot C:\lin -RjsiaoRoot C:\rjsiao`（沒有 D 槽）、`-SkipTest`（不跑 API 測試）、`-GitUserName` / `-GitUserEmail`（改用自己的 git 作者）。
+
+---
+
 ## 環境需求
 
 - Python 3.11+
